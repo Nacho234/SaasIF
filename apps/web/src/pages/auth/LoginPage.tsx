@@ -59,12 +59,21 @@ export function LoginPage() {
   );
 }
 
-/** Modo demo: selector de usuarios sin contraseña (datos locales). */
+/** Usuario/contraseña fijos para mostrarle la demo a un cliente potencial. */
+const DEMO_LOGIN_USERNAME = 'user123';
+const DEMO_LOGIN_PASSWORD = 'user123';
+/** id del admin seed en demo/mocks/mockUsers.ts — entra con todos los permisos y los datos de ejemplo ya cargados. */
+const DEMO_LOGIN_USER_ID = 'user-admin';
+
+/** Modo demo: usuario/contraseña fijos para clientes + selector de roles sin contraseña (datos locales). */
 function DemoLoginCard() {
   const allUsers = useUserStore((s) => s.users);
   const users = allUsers.filter((u) => u.status === 'active');
   const navigate = useNavigate();
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [credUser, setCredUser] = useState('');
+  const [credPass, setCredPass] = useState('');
+  const [credError, setCredError] = useState('');
 
   const handleLogin = (userId: string) => {
     setLoadingId(userId);
@@ -80,8 +89,38 @@ function DemoLoginCard() {
     }, 450);
   };
 
+  const submitCredentials = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCredError('');
+    if (credUser === DEMO_LOGIN_USERNAME && credPass === DEMO_LOGIN_PASSWORD) {
+      handleLogin(DEMO_LOGIN_USER_ID);
+    } else {
+      setCredError('Usuario o contraseña incorrectos.');
+    }
+  };
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-pop dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-4 flex items-center justify-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+        <LogIn className="size-4" aria-hidden /> Iniciar sesión
+      </div>
+      <form onSubmit={submitCredentials} noValidate className="flex flex-col gap-3">
+        <Input label="Usuario" required value={credUser} onChange={(e) => setCredUser(e.target.value)} autoComplete="username" autoFocus />
+        <Input label="Contraseña" type="password" required value={credPass} onChange={(e) => setCredPass(e.target.value)} autoComplete="current-password" />
+        {credError && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:bg-red-950 dark:text-red-300">{credError}</p>
+        )}
+        <Button type="submit" size="lg" fullWidth loading={loadingId !== null} className="mt-1">
+          Ingresar
+        </Button>
+      </form>
+
+      <div className="my-5 flex items-center gap-3 text-xs text-slate-400 dark:text-slate-500">
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+        o elegí un usuario de prueba
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+      </div>
+
       <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
         Elegí un usuario para entrar
       </h2>
